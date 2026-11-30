@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EventHub: event registration for workshops</title>
+<meta name="description" content="Browse upcoming workshops, enforce capacity limits with atomic database locks, and manage attendee tickets in one workspace.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EventHub: event registration for workshops">
+<meta property="og:description" content="Browse upcoming workshops, enforce capacity limits with atomic database locks, and manage attendee tickets in one workspace.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f8f8f8">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/assets/system.css">
+<link rel="stylesheet" href="/static/assets/ui/cards.css">
+<link rel="stylesheet" href="/static/assets/motion/motion.css">
+<link rel="stylesheet" href="/static/assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="/static/assets/layout/layout.css">
+<link rel="stylesheet" href="/static/assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f8f8f8; --p-surface: #eeeeee; --p-ink: #0a0a0a; --p-muted: #5a5a5a;
+  --p-accent: #1f6b3a; --p-accent-ink: #ffffff; --p-action: #1f6b3a; --p-action-ink: #ffffff;
+  --p-inv-bg: #0a0a0a; --p-inv-surface: #171717; --p-inv-ink: #f8f8f8; --p-inv-muted: #9a9a9a;
+  --p-inv-accent: #1f6b3a; --p-inv-accent-ink: #ffffff; --p-inv-action: #1f6b3a; --p-inv-action-ink: #ffffff;
+  --font-display: "Urbanist", system-ui, sans-serif;
+  --font-text: "Urbanist", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="/static/assets/ui/base.css">
+<link rel="stylesheet" href="/static/assets/ui/window/fragment.css">
+<link rel="stylesheet" href="/static/assets/ui/calendar/fragment.css">
+<link rel="stylesheet" href="/static/assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="/static/assets/ui/search/fragment.css">
+<link rel="stylesheet" href="/static/assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="/static/assets/ui/checklist/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="/static/assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="/static/assets/moments/moments.js">
+<link rel="modulepreload" href="/static/assets/moments/lib.js">
+<link rel="modulepreload" href="/static/assets/moments/word-highlight/moment.js">
+<style>
+  .menu-card .panel { --p-h: 160px; }
+  #features .panel { --p-h: 280px; }
+  #faq .panel { --p-h: 310px; }
+  #faq .faq > .faq__item { padding: var(--s-6) 0; }
+  #faq .faq > .faq__item:first-child { padding-top: 0; }
+  @media (max-width: 639px) {
+    #features .panel { --p-h: 180px; }
+    #features .stage { --fade-h: 40px; }
+    #faq .panel { --p-h: 200px; }
+    #faq .faq > .faq__item { padding: 10px 0; gap: 4px; }
+    #faq .faq > .faq__item:first-child { padding-top: 0; }
+    #faq .faq > .faq__item:last-child { padding-bottom: 0; }
+    .hero__media .ly-float { display: none; }
+  }
+
+  /* Live EventHub app-frame workspace */
+  .ws-bar {
+    display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-3);
+  }
+  .ws-search-wrap {
+    flex: 1 1 220px; min-width: 180px; display: grid; gap: 6px;
+  }
+  .ws-search {
+    position: relative; width: 100%;
+  }
+  .ws-search svg {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    width: 15px; height: 15px; color: var(--muted); pointer-events: none;
+  }
+  .ws-search input {
+    width: 100%; height: var(--btn-h-sm); padding: 0 var(--s-3) 0 36px;
+    border: 1px solid var(--line-strong); border-radius: var(--r-btn);
+    background: var(--bg); color: var(--ink); font: 400 var(--t-small)/1 var(--font-text);
+  }
+
+  .app.ui {
+    display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    margin-top: var(--s-5); background: var(--u-bg); border: 1px solid var(--u-border);
+    border-radius: var(--u-r); box-shadow: var(--u-shadow); min-height: 0;
+  }
+  .app > .app__pane {
+    position: relative; min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto;
+  }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+
+  .eh-list-head {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+    padding: 12px 16px; border-bottom: 1px solid var(--u-line);
+    font: 500 var(--t-label)/1.2 var(--font-text); color: var(--muted);
+  }
+  .eh-rows { list-style: none; margin: 0; padding: 0; }
+  .eh-row-btn {
+    width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px; align-items: center; text-align: left;
+    padding: 14px 16px; border: 0; border-bottom: 1px solid var(--u-line);
+    background: transparent; color: var(--ink); cursor: pointer;
+    transition: background-color var(--dur) var(--ease);
+  }
+  .eh-row-btn:hover { background: color-mix(in oklab, var(--ink) 4%, transparent); }
+  .eh-row-btn[aria-current="true"] {
+    background: #e8f3ec;
+    outline: 1px solid #16532c;
+    outline-offset: -1px;
+  }
+  .eh-row__title { font: 500 var(--t-body)/1.35 var(--font-text); color: var(--ink); }
+  .eh-row__meta { font: 400 var(--t-small)/1.4 var(--font-text); color: var(--muted); grid-column: 1; }
+  .eh-chip {
+    grid-column: 2; grid-row: 1 / span 2;
+    display: inline-flex; align-items: center; padding: 4px 10px;
+    border-radius: var(--r-sm); font: 500 var(--t-label)/1.2 var(--font-text);
+    background: var(--surface); color: var(--ink); white-space: nowrap;
+  }
+  .eh-chip--open { background: #e8f3ec; color: #16532c; }
+  .eh-chip--full { background: #fbeae8; color: #8c1d18; }
+  .eh-chip--past { background: var(--surface); color: var(--ink); }
+
+  .eh-detail { padding: 20px 24px 24px; display: grid; gap: var(--s-4); align-content: start; }
+  .eh-detail__title { font: 500 24px/1.2 var(--font-display); letter-spacing: var(--display-tracking); color: var(--ink); margin: 0; }
+  .eh-detail__facts {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3);
+    padding: var(--s-3) 0; border-top: 1px solid var(--u-line); border-bottom: 1px solid var(--u-line);
+    margin: 0;
+  }
+  .eh-detail__facts dt { font: 400 var(--t-label)/1.3 var(--font-text); color: var(--muted); }
+  .eh-detail__facts dd { margin: 2px 0 0; font: 500 var(--t-small)/1.4 var(--font-text); color: var(--ink); }
+  .eh-detail__desc { font: 400 var(--t-body)/1.5 var(--font-text); color: var(--ink); }
+  .eh-note {
+    padding: 12px 14px; border-radius: var(--r-sm); border: 1px solid var(--line);
+    background: var(--surface); font: 500 var(--t-small)/1.45 var(--font-text); color: var(--ink);
+  }
+  .eh-note--ok { border-color: #9ec5ac; background: #f2f8f4; color: #16532c; }
+
+  #account .eh-tickets {
+    height: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg);
+    padding: var(--s-6); display: flex; flex-direction: column; gap: var(--s-4); min-height: 0;
+  }
+  .eh-tickets__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+  .eh-tickets__head p { font: 500 var(--t-card)/1.3 var(--font-text); margin: 0; color: var(--ink); }
+  .eh-tickets__list { overflow-y: auto; min-height: 96px; flex: 1 1 auto; }
+  .eh-ticket-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--s-4);
+    align-items: center; padding: var(--s-4) 0; border-bottom: 1px solid var(--line);
+  }
+  .eh-ticket-row:first-child { padding-top: 0; }
+  .eh-ticket-row__title { font: 500 var(--t-body)/1.35 var(--font-text); color: var(--ink); }
+  .eh-ticket-row__meta { font: 400 var(--t-small)/1.4 var(--font-text); color: var(--muted); grid-column: 1; }
+  .eh-ticket-row__act { grid-column: 2; grid-row: 1 / span 2; }
+  .footer__mark .mark--initial::before { content: attr(data-initial); }
+  footer.closing .closing__cta .btn--xl { transition: none; }
+
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 240px; }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .eh-detail__facts { grid-template-columns: minmax(0, 1fr); }
+    #account .eh-tickets { padding: var(--s-5); }
+  }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero split, nav nav-cards, close close-type, footer footer-dark, rhythm space, buttons arrow, mark initial, grounds hero:bg-halo rest:plain, effect silk-folds / gradient-mesh
+     moments: word-highlight in #statement -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">E</span>EventHub</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#workspace">Events <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <a class="menu-card span-4" href="#workspace">
+              <div class="panel">
+                <div class="stage stage--fade-br">
+                  <div class="at-corner" style="--ax:20px;--ay:22px">
+                    <div class="ui ui-panel ui-notify" data-ui="notify">
+                      <ul class="ui-notify__list">
+                        <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Intro to Django Workshop<time>Bhopal</time></span><span class="ui-note__body">30 seats · Open now</span></span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="t-card">Upcoming schedule</span>
+              <span class="t-small muted">Filter open sessions and search venues</span>
+            </a>
+            <a class="menu-card span-4" href="#features">
+              <div class="panel">
+                <div class="stage stage--fade-br">
+                  <div class="at-corner" style="--ax:20px;--ay:22px">
+                    <div class="ui ui-panel ui-checks" data-ui="checklist">
+                      <div class="ui-checks__head"><div class="ui-title">Capacity rules</div><span class="ui-spacer"></span><div class="ui-meta">3 of 3</div></div>
+                      <ul class="ui-checks__list">
+                        <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Row-level seat lock</span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="t-card">Capacity locks</span>
+              <span class="t-small muted">Prevent double-booking at peak registration</span>
+            </a>
+            <a class="menu-card span-4" href="#account">
+              <div class="panel">
+                <div class="stage stage--fade-br">
+                  <div class="at-corner" style="--ax:20px;--ay:22px">
+                    <div class="ui ui-panel ui-search" data-ui="search">
+                      <div class="ui-search__field">
+                        <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+                        <span class="ui-search__q"><span>My tickets</span></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="t-card">Attendee tickets</span>
+              <span class="t-small muted">Review confirmations or cancel before start</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#features">Features</a></div>
+      <div class="nav__item"><a class="nav__link" href="#account">Account</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="#account" id="navAuthLink">Sign in</a>
+      <a class="btn btn--primary" href="#workspace">Reserve a seat<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- SCREEN 1: HERO (split) -->
+  <section class="hero hero--split bg-halo" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text grid hero-split">
+        <div class="hero-copy span-5">
+          <h1 id="hero-h">Event registration for live workshops</h1>
+          <p class="hero__lead">Publish sessions, lock seat counts on every sign-up, and issue tickets across 3 venues from 1 Django workspace.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="#workspace">Reserve a seat<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+            <a class="btn btn--secondary" href="#features">See features</a>
+          </div>
+          <dl class="hero-facts">
+            <div><dt>Locking</dt><dd>Row-level SQL</dd></div>
+            <div><dt>Seats</dt><dd>1 per account</dd></div>
+            <div><dt>Venues</dt><dd>Bhopal &amp; Indore</dd></div>
+          </dl>
+        </div>
+        <div class="hero__media frame span-6 start-7" data-fx="silk-folds" data-fx-seed="11" role="img" aria-label="EventHub schedule window with live capacity status">
+          <div class="stage stage--fade-br">
+            <div class="at-corner" style="--ax:36px;--ay:40px" data-ui-loop>
+              <div class="ui ui-panel ui-win" data-ui="window" data-open="Open" data-work="Waitlist" data-done="Confirmed">
+                <div class="ui-win__bar">
+                  <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="ui-win__crumb">Events <i>/</i> <b>Upcoming</b></span>
+                  <span class="ui-spacer"></span>
+                  <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+                </div>
+                <div class="ui-win__body">
+                  <nav class="ui-win__side" aria-hidden="true">
+                    <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Upcoming<em>3</em></span>
+                    <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>All<em>3</em></span>
+                    <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Tickets</span>
+                  </nav>
+                  <div class="ui-win__main">
+                    <div class="ui-win__cols" aria-hidden="true"><span>Session</span><span>Venue</span><span>Status</span><span>Cap</span></div>
+                    <ul class="ui-win__rows">
+                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">DW</span><span class="ui-win__who">Django Workshop</span><span class="ui-win__sub">Bhopal · 3 hours</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">30</span></li>
+                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">SP</span><span class="ui-win__who">Startup Pitch</span><span class="ui-win__sub">Indore · 4 hours</span><span class="ui-win__st" data-st>Open</span><span class="ui-win__age">100</span></li>
+                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">OS</span><span class="ui-win__who">Open Source</span><span class="ui-win__sub">Online · 2 hours</span><span class="ui-win__st is-done" data-st>Confirmed</span><span class="ui-win__age">—</span></li>
+                      <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">PC</span><span class="ui-win__who">PyCon Bhopal</span><span class="ui-win__sub">Bhopal · Full day</span><span class="ui-win__st is-you" data-st>2 left</span><span class="ui-win__age">2</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ly-float" id="heroNextCard">
+            <div class="ly-float__row"><span class="ly-live">Live capacity</span><span id="heroNextSpots">Syncing</span></div>
+            <div class="ly-float__title" id="heroNextTitle">Intro to Django Workshop, Bhopal</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: LIVE APP WORKSPACE (app-frame) -->
+  <section class="section" id="workspace" style="--hm: 2" aria-labelledby="workspace-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-5">
+          <h2 id="workspace-h">Browse events and register</h2>
+        </div>
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead">Pick a workshop or meetup on the left to inspect remaining seats and confirm your spot.</p>
+          <div class="ws-bar">
+            <div class="ws-search-wrap">
+              <label for="searchInput" class="t-label">Search workshops</label>
+              <div class="ws-search">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3" stroke-linecap="round"/></svg>
+                <input id="searchInput" type="search" placeholder="Search title or city" autocomplete="off">
+              </div>
+            </div>
+            <div class="tabs" role="group" aria-label="Filter workshops">
+              <button class="tab" type="button" id="chipUpcoming" aria-pressed="true" onclick="window.__eh.setFilter('upcoming')">Upcoming</button>
+              <button class="tab" type="button" id="chipAll" aria-pressed="false" onclick="window.__eh.setFilter('all')">All events</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ui ui-app app fill" id="appWorkspace">
+        <div class="app__pane app__pane--list" aria-label="Workshop schedule">
+          <div class="eh-list-head">
+            <span id="eventsCountLabel">Loading schedule</span>
+            <span id="eventsFilterLabel">Upcoming</span>
+          </div>
+          <ul class="eh-rows" id="eventsList">
+            <li style="padding:16px;color:var(--ink)">Loading workshops...</li>
+          </ul>
+        </div>
+        <div class="app__pane app__pane--open" id="eventDetailPane" aria-live="polite" aria-label="Selected workshop details and registration">
+          <div class="eh-detail">
+            <p style="color:var(--ink)">Select a workshop to view details and register.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENS 3–4: FEATURES 2x2 -->
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">Workshop registration built for seat control. <span class="muted">Four rules protect every event count.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Lock workshop seats on sign-up</h3>
+            <p>Each registration takes a database row lock before reading remaining spots.</p>
+            <div class="panel" data-fx="gradient-mesh" data-fx-seed="21" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b">
+                <div class="at-rise fit" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:calc(100% - 180px);--ay-sm:calc(100% - 180px)" data-ui-loop>
+                  <div class="ui ui-notify" data-ui="notify">
+                    <ul class="ui-notify__list" data-notify-list>
+                      <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Seat confirmed<time>now</time></span><span class="ui-note__body">Intro to Django Workshop · 29 left</span></span><span class="ui-btn ui-btn--sm ui-note__btn">View</span></li>
+                      <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="3">AV</span><span class="ui-note__text"><span class="ui-note__title">Asha Verma signed up<time>3m</time></span><span class="ui-note__body">Startup Pitch Night, Indore</span></span></li>
+                      <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Row lock released<time>5m</time></span><span class="ui-note__body">No duplicate bookings</span></span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Search workshop events by venue</h3>
+            <p>Filter upcoming schedules or match event titles, descriptions, and cities.</p>
+            <div class="panel" data-fx="gradient-mesh" data-fx-seed="37" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b">
+                <div class="at-rise fit to-edge" style="--fit-max:360px;--ax:max(24px, 50% - 180px);--ay:44px">
+                  <div class="ui ui-panel ui-search" data-ui="search">
+                    <div class="ui-search__field">
+                      <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+                      <span class="ui-search__q"><span data-search-q>Bhopal</span><i class="ui-search__caret"></i></span>
+                      <kbd class="ui-search__kbd">/</kbd>
+                    </div>
+                    <div class="ui-search__group">Sessions</div>
+                    <ul class="ui-search__list" data-search-list>
+                      <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/></svg></span><span class="ui-search__t">Intro to <b>Django</b> Workshop</span><span class="ui-search__m">Bhopal</span></li>
+                      <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/></svg></span><span class="ui-search__t">Startup Pitch Night</span><span class="ui-search__m">Indore</span></li>
+                      <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/></svg></span><span class="ui-search__t">Open Source Meetup</span><span class="ui-search__m">Online</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Enforce registration seat rules</h3>
+            <p>Block sign-ups after start time, reject duplicates, and free cancelled seats.</p>
+            <div class="panel" data-fx="gradient-mesh" data-fx-seed="53" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b">
+                <div class="at-right to-edge" style="--ax:32px;--ay:44px">
+                  <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                    <div class="ui-head">
+                      <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
+                      <div class="ui-title">Seat policy</div>
+                      <span class="ui-spacer"></span>
+                      <div class="ui-meta" data-tg-count>4 of 4 on</div>
+                    </div>
+                    <ul class="ui-toggles__list">
+                      <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Atomic capacity lock</span><span class="ui-tg__sub">Checks spots inside transaction</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Atomic capacity lock"><i></i></button></li>
+                      <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">One seat per user</span><span class="ui-tg__sub">Returns 409 on duplicate sign-up</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="One seat per user"><i></i></button></li>
+                      <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Re-open cancelled spots</span><span class="ui-tg__sub">Restores row on re-registration</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Re-open cancelled spots"><i></i></button></li>
+                      <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Staff-only publishing</span><span class="ui-tg__sub">Attendee roster restricted</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Staff-only publishing"><i></i></button></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Prepare workshop event check-in</h3>
+            <p>Verify every organizer step before registration opens to your community.</p>
+            <div class="panel" data-fx="gradient-mesh" data-fx-seed="71" data-fx-params='{"drift":0}'>
+              <div class="stage stage--fade-b">
+                <div class="at-rise fit" style="--fit-max:340px;--ax:max(24px, 50% - 170px);--ay:calc(100% - 210px);--ay-sm:calc(100% - 180px)">
+                  <div class="ui ui-panel ui-checks" data-ui="checklist">
+                    <div class="ui-checks__head"><div class="ui-title">Workshop launch</div><span class="ui-spacer"></span><div class="ui-meta" data-checks-count>3 of 5</div></div>
+                    <div class="ui-checks__bar"><i data-checks-bar style="--k:0.6"></i></div>
+                    <ul class="ui-checks__list">
+                      <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Set venue and start time</span></li>
+                      <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Configure 30-seat cap</span></li>
+                      <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Publish to public schedule</span></li>
+                      <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Export attendee roster</span></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: STATEMENT MOMENT (word-highlight) -->
+  <section class="section statement" id="statement" data-moment="word-highlight" aria-label="Database concurrency">
+    <div class="wrap">
+      <p class="t-label">Concurrency guarantee</p>
+      <p class="mo-wh__text">Each registration locks the event row inside a single database transaction, so two attendees can never book <strong>the last seat</strong> at once.</p>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: ACCOUNT & MY TICKETS -->
+  <section class="section" id="account" style="--hm: 2" aria-labelledby="account-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-5 stack-5" id="accountLeftCol">
+          <div class="section-head" style="margin-bottom:0">
+            <h2 id="account-h">Workshop registration and tickets</h2>
+            <p>Registering for a workshop or cancelling an active ticket requires a signed-in account.</p>
+          </div>
+
+          <div id="authSection">
+            <div class="tabs" role="tablist" aria-label="Authentication mode" style="margin-bottom:var(--s-4)">
+              <button class="tab" type="button" role="tab" id="tabLogin" aria-selected="true" aria-controls="loginForm">Sign in</button>
+              <button class="tab" type="button" role="tab" id="tabSignup" aria-selected="false" aria-controls="signupForm">Create account</button>
+            </div>
+
+            <form class="form" id="loginForm" novalidate>
+              <div class="field field--full">
+                <label for="loginUser">Username</label>
+                <input id="loginUser" name="username" type="text" required autocomplete="username">
+                <p class="field__error" id="loginUser-err" hidden>Enter your username.</p>
+              </div>
+              <div class="field field--full">
+                <label for="loginPass">Password</label>
+                <input id="loginPass" name="password" type="password" required autocomplete="current-password">
+                <p class="field__error" id="loginPass-err" hidden>Enter your password.</p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn--primary" type="submit">Sign in</button>
+              </div>
+              <p class="form__status" id="loginStatus" role="status" data-form-status></p>
+            </form>
+
+            <form class="form" id="signupForm" hidden novalidate>
+              <div class="field">
+                <label for="signUser">Username</label>
+                <input id="signUser" name="username" type="text" required autocomplete="username">
+                <p class="field__error" id="signUser-err" hidden>Choose a username.</p>
+              </div>
+              <div class="field">
+                <label for="signEmail">Email</label>
+                <input id="signEmail" name="email" type="email" inputmode="email" required autocomplete="email">
+                <p class="field__error" id="signEmail-err" hidden>Enter an email address with an @.</p>
+              </div>
+              <div class="field field--full">
+                <label for="signPass">Password</label>
+                <input id="signPass" name="password" type="password" required minlength="8" autocomplete="new-password">
+                <p class="field__error" id="signPass-err" hidden>Use at least 8 characters.</p>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn--primary" type="submit">Create account</button>
+              </div>
+              <p class="form__status" id="signupStatus" role="status" data-form-status></p>
+            </form>
+          </div>
+
+          <div id="signedInSummary" hidden class="stack-4">
+            <div class="eh-note eh-note--ok" id="signedInText">Signed in.</div>
+            <div class="btn-row">
+              <button class="btn btn--secondary" type="button" onclick="window.__eh.doLogout()">Sign out</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="eh-tickets ui ui-tickets span-6 start-7">
+          <div class="eh-tickets__head">
+            <p>My tickets</p>
+            <span class="t-small muted" id="ticketsCount">Sign in to view</span>
+          </div>
+          <div class="eh-tickets__list" id="ticketsList">
+            <p style="color:var(--ink)">Sign in on the left to load your confirmed and cancelled registrations.</p>
+          </div>
+          <p class="form__status" id="ticketsStatus" role="status"></p>
+          <dl class="eh-detail__facts" style="margin-top:auto">
+            <div><dt>Capacity check</dt><dd>Atomic row lock</dd></div>
+            <div><dt>Booking limit</dt><dd>1 seat per account</dd></div>
+            <div><dt>Cancellation</dt><dd>Frees seat immediately</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 7: FAQ -->
+  <section class="section g2m" id="faq" aria-labelledby="faq-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5 stack-5">
+        <div class="section-head">
+          <h2 id="faq-h">Event registration questions</h2>
+          <p>How event browsing, capacity locks, cancellations, and organizer permissions work.</p>
+        </div>
+        <a class="link" href="#contact">Jump to navigation</a>
+        <div class="panel">
+          <div class="stage stage--fade-b">
+            <div class="at-rise fit to-edge" style="--fit-max:340px;--ax:max(16px, 50% - 170px);--ay:20px">
+              <div class="ui ui-panel ui-calendar" data-ui="calendar" data-start="14" data-end="21" data-month="Nov">
+                <div class="ui-cal__head">
+                  <div class="ui-cal__month">November <span>2026</span></div>
+                  <span class="ui-spacer"></span>
+                  <span class="ui-chip ui-chip--plain ui-chip--ink" data-cal-range>Nov 14 – 21</span>
+                  <span class="ui-cal__nav" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M10 4 6 8l4 4"/></svg></span>
+                  <span class="ui-cal__nav" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></svg></span>
+                </div>
+                <div class="ui-cal__dow" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+                <div class="ui-cal__days">
+                  <span class="ui-cal__d is-out"><b>26</b></span><span class="ui-cal__d is-out"><b>27</b></span><span class="ui-cal__d is-out"><b>28</b></span><span class="ui-cal__d is-out"><b>29</b></span><span class="ui-cal__d is-out"><b>30</b></span><span class="ui-cal__d is-out"><b>31</b></span><span class="ui-cal__d" data-d="1"><b>1</b></span>
+                  <span class="ui-cal__d" data-d="2"><b>2</b></span><span class="ui-cal__d" data-d="3"><b>3</b></span><span class="ui-cal__d" data-d="4"><b>4</b></span><span class="ui-cal__d" data-d="5"><b>5</b></span><span class="ui-cal__d" data-d="6"><b>6</b></span><span class="ui-cal__d" data-d="7"><b>7</b></span><span class="ui-cal__d" data-d="8"><b>8</b></span>
+                  <span class="ui-cal__d" data-d="9"><b>9</b></span><span class="ui-cal__d" data-d="10"><b>10</b></span><span class="ui-cal__d" data-d="11"><b>11</b></span><span class="ui-cal__d" data-d="12"><b>12</b></span><span class="ui-cal__d is-today" data-d="13"><b>13</b></span><span class="ui-cal__d is-start" data-d="14"><b>14</b></span><span class="ui-cal__d is-in" data-d="15"><b>15</b></span>
+                  <span class="ui-cal__d is-in" data-d="16"><b>16</b></span><span class="ui-cal__d is-in" data-d="17"><b>17</b></span><span class="ui-cal__d is-mark" data-d="18"><b>18</b></span><span class="ui-cal__d is-in" data-d="19"><b>19</b></span><span class="ui-cal__d is-in" data-d="20"><b>20</b></span><span class="ui-cal__d is-end" data-d="21"><b>21</b></span><span class="ui-cal__d" data-d="22"><b>22</b></span>
+                  <span class="ui-cal__d" data-d="23"><b>23</b></span><span class="ui-cal__d" data-d="24"><b>24</b></span><span class="ui-cal__d" data-d="25"><b>25</b></span><span class="ui-cal__d" data-d="26"><b>26</b></span><span class="ui-cal__d" data-d="27"><b>27</b></span><span class="ui-cal__d" data-d="28"><b>28</b></span><span class="ui-cal__d" data-d="29"><b>29</b></span>
+                </div>
+                <div class="ui-cal__events">
+                  <div class="ui-cal__ev is-now" data-ev="14">
+                    <span class="ui-cal__date"><b>14</b><i>Nov</i></span>
+                    <span class="ui-cal__evtext"><span class="ui-cal__evtitle">Intro to Django Workshop</span><span class="ui-cal__evsub">Bhopal · 30 seats</span></span>
+                  </div>
+                  <div class="ui-cal__ev" data-ev="18">
+                    <span class="ui-cal__date"><b>18</b><i>Nov</i></span>
+                    <span class="ui-cal__evtext"><span class="ui-cal__evtitle">Startup Pitch Night</span><span class="ui-cal__evsub">Indore · 50 seats</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="faq span-6 start-7">
+        <div class="faq__item">
+          <h3>Do I need an account to browse events?</h3>
+          <p>No. Visitors can filter upcoming schedules and search titles or venues without signing in.</p>
+        </div>
+        <div class="faq__item">
+          <h3>What happens when an event hits seat capacity?</h3>
+          <p>Registration locks the workshop row in SQL and returns HTTP 409 once sign-ups reach the limit.</p>
+        </div>
+        <div class="faq__item">
+          <h3>Can I cancel an event ticket later?</h3>
+          <p>Yes. Cancel before the start time to free that spot immediately; re-registering reuses your record.</p>
+        </div>
+        <div class="faq__item">
+          <h3>Who can publish workshops or inspect attendees?</h3>
+          <p>Only staff accounts can create events or fetch the attendee roster from the organizer endpoint.</p>
+        </div>
+        <div class="faq__item">
+          <h3>Can an organizer edit event capacity?</h3>
+          <p>Yes. Staff accounts can update details or raise capacity at any time without dropping seats.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- SCREEN 8: FOOTER + CLOSE -->
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Reserve a seat at your next workshop</h2>
+        <p>Pick an upcoming session, enter your contact details, and manage your ticket in one place.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="#workspace">Reserve a seat<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="footer__mark" href="#top"><span class="mark mark--initial" aria-hidden="true" data-initial="E"></span>EventHub</a>
+          <p class="footer__lede">Workshop registration with row-level seat locking.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Events</h3><ul><li><a href="#workspace">Upcoming schedule</a></li><li><a href="#workspace">Search venues</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Features</h3><ul><li><a href="#features">Seat locks</a></li><li><a href="#statement">Concurrency</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Account</h3><ul><li><a href="#account">Sign in</a></li><li><a href="#account">My tickets</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Support</h3><ul><li><a href="#faq">Questions</a></li><li><a href="/admin/">Organizer admin</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 EventHub</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="#workspace">Reserve a seat</a>
+</nav>
+
+<script type="module" src="/static/assets/system.js"></script>
+<script type="module" src="/static/assets/motion/motion.js"></script>
+<script type="module" src="/static/assets/layout/layout.js"></script>
+<script type="module">
+/* EventHub live client wired to Django REST API */
+const state = {
+  token: localStorage.getItem('eh_tok') || null,
+  user: JSON.parse(localStorage.getItem('eh_usr') || 'null'),
+  events: [],
+  filter: 'upcoming',
+  search: '',
+  selectedId: null,
+  searchTimer: null,
+};
+
+const esc = s => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+function capMeta(ev, isPast) {
+  if (isPast) return { cls: 'eh-chip eh-chip--past', label: 'Ended' };
+  if (ev.capacity === null) return { cls: 'eh-chip eh-chip--open', label: 'Open' };
+  if (ev.is_full) return { cls: 'eh-chip eh-chip--full', label: 'Full' };
+  return { cls: 'eh-chip eh-chip--open', label: `${ev.spots_left} of ${ev.capacity} left` };
+}
+
+function updateHeroFloat(list) {
+  const next = list.find(e => new Date(e.start_time) >= new Date()) || list[0];
+  if (!next) return;
+  const tEl = document.getElementById('heroNextTitle');
+  const sEl = document.getElementById('heroNextSpots');
+  if (tEl) tEl.textContent = `${next.title}, ${next.location}`;
+  if (sEl) sEl.textContent = next.capacity === null ? 'Open' : `${next.spots_left} left`;
+}
+
+function renderAccountState() {
+  const authSec = document.getElementById('authSection');
+  const signedSec = document.getElementById('signedInSummary');
+  const signedTxt = document.getElementById('signedInText');
+  const navLink = document.getElementById('navAuthLink');
+
+  if (state.token && state.user) {
+    authSec.hidden = true;
+    signedSec.hidden = false;
+    const role = state.user.is_staff ? 'Staff organizer' : 'Attendee account';
+    signedTxt.textContent = `Signed in as ${state.user.username} (${role}).`;
+    if (navLink) navLink.textContent = state.user.username;
+    loadMyRegs();
+  } else {
+    authSec.hidden = false;
+    signedSec.hidden = true;
+    if (navLink) navLink.textContent = 'Sign in';
+    document.getElementById('ticketsCount').textContent = 'Sign in to view';
+    document.getElementById('ticketsList').innerHTML =
+      '<p style="color:var(--ink)">Sign in on the left to load your confirmed and cancelled registrations.</p>';
+  }
+}
+
+async function loadEvents() {
+  const listEl = document.getElementById('eventsList');
+  const countEl = document.getElementById('eventsCountLabel');
+  const filterEl = document.getElementById('eventsFilterLabel');
+  filterEl.textContent = state.filter === 'upcoming' ? 'Upcoming' : 'All events';
+
+  let url = '/api/events/?';
+  if (state.filter === 'upcoming') url += 'upcoming=true&';
+  if (state.search) url += `search=${encodeURIComponent(state.search)}&`;
+
+  const headers = state.token ? { Authorization: `Token ${state.token}` } : {};
+  try {
+    const res = await fetch(url, { headers });
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    state.events = data.results || data;
+    countEl.textContent = `${state.events.length} event${state.events.length === 1 ? '' : 's'}`;
+    updateHeroFloat(state.events);
+    renderEventRows();
+
+    const active = state.events.find(e => e.id === state.selectedId) || state.events[0];
+    if (active) {
+      selectEvent(active.id);
+    } else {
+      state.selectedId = null;
+      document.getElementById('eventDetailPane').innerHTML =
+        '<div class="eh-detail"><p style="color:var(--ink)">No events match your current search.</p></div>';
+    }
+  } catch {
+    countEl.textContent = 'Unavailable';
+    listEl.innerHTML = '<li style="padding:16px;color:var(--ink)">Could not load events from /api/events/.</li>';
+  }
+}
+
+function renderEventRows() {
+  const listEl = document.getElementById('eventsList');
+  if (!state.events.length) {
+    listEl.innerHTML = '<li style="padding:16px;color:var(--ink)">No matching events found.</li>';
+    return;
+  }
+  listEl.innerHTML = state.events.map(ev => {
+    const start = new Date(ev.start_time);
+    const isPast = start < new Date();
+    const cap = capMeta(ev, isPast);
+    const dateStr = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const timeStr = start.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    const selected = ev.id === state.selectedId ? 'true' : 'false';
+    return `
+      <li>
+        <button type="button" class="eh-row-btn" aria-current="${selected}" data-event-id="${ev.id}">
+          <span class="eh-row__title">${esc(ev.title)}</span>
+          <span class="eh-row__meta">${dateStr} at ${timeStr} · ${esc(ev.location)}</span>
+          <span class="${cap.cls}">${esc(cap.label)}</span>
+        </button>
+      </li>`;
+  }).join('');
+}
+
+async function selectEvent(id) {
+  state.selectedId = id;
+  document.querySelectorAll('.eh-row-btn').forEach(btn => {
+    btn.setAttribute('aria-current', Number(btn.dataset.eventId) === id ? 'true' : 'false');
+  });
+
+  const pane = document.getElementById('eventDetailPane');
+  const headers = state.token ? { Authorization: `Token ${state.token}` } : {};
+  try {
+    const res = await fetch(`/api/events/${id}/`, { headers });
+    if (!res.ok) throw new Error();
+    const ev = await res.json();
+    renderEventDetail(ev);
+  } catch {
+    pane.innerHTML = '<div class="eh-detail"><p style="color:var(--ink)">Could not load event details.</p></div>';
+  }
+}
+
+function renderEventDetail(ev) {
+  const pane = document.getElementById('eventDetailPane');
+  const start = new Date(ev.start_time);
+  const end = new Date(ev.end_time);
+  const isPast = start < new Date();
+  const cap = capMeta(ev, isPast);
+  const dayStr = start.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  const timeRange = `${start.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} to ${end.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
+  const canRegister = !isPast && !ev.is_full && !ev.is_registered;
+
+  let stateNote = '';
+  if (ev.is_registered) {
+    stateNote = '<div class="eh-note eh-note--ok">You hold a confirmed seat for this event. Manage or cancel it in My tickets below.</div>';
+  } else if (isPast) {
+    stateNote = '<div class="eh-note">Registration closed after this event started.</div>';
+  } else if (ev.is_full) {
+    stateNote = '<div class="eh-note">All seats are currently booked.</div>';
+  } else if (!state.token) {
+    stateNote = '<div class="eh-note">Sign in below to submit your registration for this event.</div>';
+  }
+
+  const formHtml = canRegister ? `
+    <form class="form" id="regForm" novalidate>
+      <div class="field">
+        <label for="regName">Full name</label>
+        <input id="regName" name="full_name" type="text" required autocomplete="name">
+        <p class="field__error" id="regName-err" hidden>Enter your full name.</p>
+      </div>
+      <div class="field">
+        <label for="regEmail">Email</label>
+        <input id="regEmail" name="email" type="email" inputmode="email" required autocomplete="email" value="${esc(state.user?.email || '')}">
+        <p class="field__error" id="regEmail-err" hidden>Enter an email address with an @.</p>
+      </div>
+      <div class="field">
+        <label for="regPhone">Phone (optional)</label>
+        <input id="regPhone" name="phone" type="text" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="regNotes">Notes (optional)</label>
+        <input id="regNotes" name="notes" type="text" autocomplete="off">
+      </div>
+      <div class="btn-row">
+        ${state.token
+          ? '<button class="btn btn--primary" type="submit">Confirm registration</button>'
+          : '<a class="btn btn--primary" href="#account">Sign in to register</a>'}
+      </div>
+      <p class="form__status" id="regStatus" role="status" data-form-status></p>
+    </form>` : '';
+
+  pane.innerHTML = `
+    <div class="eh-detail">
+      <div>
+        <p class="eh-detail__title">${esc(ev.title)}</p>
+      </div>
+      <dl class="eh-detail__facts">
+        <div><dt>Schedule</dt><dd>${esc(dayStr)}, ${esc(timeRange)}</dd></div>
+        <div><dt>Venue</dt><dd>${esc(ev.location)}</dd></div>
+        <div><dt>Availability</dt><dd>${esc(cap.label)}</dd></div>
+      </dl>
+      ${ev.description ? `<p class="eh-detail__desc">${esc(ev.description)}</p>` : ''}
+      ${stateNote}
+      ${formHtml}
+    </div>`;
+
+  const regForm = document.getElementById('regForm');
+  if (regForm) {
+    wireFormValidation(regForm, async () => {
+      await submitRegistration(ev.id);
+    });
+  }
+}
+
+function wireFormValidation(form, onValidSubmit) {
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const status = form.querySelector('[data-form-status]');
+    const fields = [...form.elements].filter(el => el.matches('input, textarea') && el.type !== 'submit' && el.type !== 'button');
+    let firstBad = null;
+    let badCount = 0;
+    for (const el of fields) {
+      const ok = el.checkValidity();
+      const errId = (el.getAttribute('aria-describedby') || '').split(/\s+/).find(Boolean);
+      const errEl = (errId && document.getElementById(errId)) || el.parentElement.querySelector('.field__error');
+      if (!ok) {
+        el.setAttribute('aria-invalid', 'true');
+        if (errEl) errEl.hidden = false;
+        if (!firstBad) firstBad = el;
+        badCount++;
+      } else {
+        el.removeAttribute('aria-invalid');
+        if (errEl) errEl.hidden = true;
+      }
+    }
+    if (badCount) {
+      if (status) status.textContent = badCount === 1 ? '1 field to fix.' : `${badCount} fields to fix.`;
+      firstBad?.focus();
+      return;
+    }
+    await onValidSubmit(form, status);
+  });
+}
+
+async function submitRegistration(eventId) {
+  const form = document.getElementById('regForm');
+  const status = document.getElementById('regStatus');
+  if (!state.token) {
+    if (status) status.textContent = 'Sign in below before submitting.';
+    document.getElementById('account')?.scrollIntoView();
+    return;
+  }
+  const btn = form.querySelector('[type="submit"]');
+  if (btn) btn.disabled = true;
+  if (status) status.textContent = 'Submitting registration...';
+
+  const payload = {
+    full_name: document.getElementById('regName').value.trim(),
+    email: document.getElementById('regEmail').value.trim(),
+    phone: document.getElementById('regPhone').value.trim(),
+    notes: document.getElementById('regNotes').value.trim(),
+  };
+
+  try {
+    const res = await fetch(`/api/events/${eventId}/register/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Token ${state.token}` },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Could not complete registration.');
+    await loadEvents();
+    await loadMyRegs();
+    const afterStatus = document.getElementById('regStatus');
+    if (afterStatus) afterStatus.textContent = 'Registration confirmed.';
+  } catch (err) {
+    if (status) status.textContent = err.message;
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function loadMyRegs() {
+  const listEl = document.getElementById('ticketsList');
+  const countEl = document.getElementById('ticketsCount');
+  const statusEl = document.getElementById('ticketsStatus');
+  if (!state.token) return;
+  statusEl.textContent = '';
+
+  try {
+    const res = await fetch('/api/registrations/', {
+      headers: { Authorization: `Token ${state.token}` },
+    });
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    const regs = data.results || data;
+    countEl.textContent = `${regs.length} ticket${regs.length === 1 ? '' : 's'}`;
+    if (!regs.length) {
+      listEl.innerHTML = '<p style="color:var(--ink)">No tickets yet. Select an event above to reserve a seat.</p>';
+      return;
+    }
+    listEl.innerHTML = regs.map(reg => {
+      const start = new Date(reg.event?.start_time);
+      const isCancelled = reg.status === 'cancelled';
+      const dateStr = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      return `
+        <div class="eh-ticket-row">
+          <div class="eh-ticket-row__title">${esc(reg.event?.title || 'Event')}</div>
+          <div class="eh-ticket-row__meta">${dateStr} · ${esc(reg.event?.location || '')} · ${isCancelled ? 'Cancelled' : 'Confirmed'}</div>
+          <div class="eh-ticket-row__act">
+            ${isCancelled
+              ? '<span class="eh-chip eh-chip--past">Cancelled</span>'
+              : `<button class="btn btn--secondary btn--sm" type="button" data-cancel-id="${reg.id}">Cancel ticket</button>`}
+          </div>
+        </div>`;
+    }).join('');
+  } catch {
+    countEl.textContent = 'Unavailable';
+    listEl.innerHTML = '<p style="color:var(--ink)">Could not load your registrations.</p>';
+  }
+}
+
+async function cancelReg(regId) {
+  const statusEl = document.getElementById('ticketsStatus');
+  statusEl.textContent = 'Cancelling registration...';
+  try {
+    const res = await fetch(`/api/registrations/${regId}/cancel/`, {
+      method: 'POST',
+      headers: { Authorization: `Token ${state.token}` },
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Could not cancel registration.');
+    statusEl.textContent = 'Registration cancelled and seat released.';
+    await loadMyRegs();
+    await loadEvents();
+  } catch (err) {
+    statusEl.textContent = err.message;
+  }
+}
+
+function setSession(tok, usr) {
+  state.token = tok;
+  state.user = usr;
+  localStorage.setItem('eh_tok', tok);
+  localStorage.setItem('eh_usr', JSON.stringify(usr));
+  renderAccountState();
+  loadEvents();
+}
+
+window.__eh = {
+  setFilter(f) {
+    state.filter = f;
+    document.getElementById('chipUpcoming').setAttribute('aria-pressed', String(f === 'upcoming'));
+    document.getElementById('chipAll').setAttribute('aria-pressed', String(f === 'all'));
+    loadEvents();
+  },
+  doLogout() {
+    state.token = null;
+    state.user = null;
+    localStorage.removeItem('eh_tok');
+    localStorage.removeItem('eh_usr');
+    renderAccountState();
+    loadEvents();
+  },
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderAccountState();
+  loadEvents();
+
+  document.getElementById('searchInput').addEventListener('input', e => {
+    clearTimeout(state.searchTimer);
+    state.search = e.target.value.trim();
+    state.searchTimer = setTimeout(loadEvents, 260);
+  });
+
+  document.getElementById('eventsList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-event-id]');
+    if (btn) selectEvent(Number(btn.dataset.eventId));
+  });
+
+  document.getElementById('ticketsList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-cancel-id]');
+    if (btn) cancelReg(Number(btn.dataset.cancelId));
+  });
+
+  const loginForm = document.getElementById('loginForm');
+  wireFormValidation(loginForm, async (form, status) => {
+    const username = document.getElementById('loginUser').value.trim();
+    const password = document.getElementById('loginPass').value;
+    if (status) status.textContent = 'Signing in...';
+    try {
+      const res = await fetch('/api/auth/login/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.non_field_errors?.[0] || 'Invalid username or password.');
+      form.reset();
+      if (status) status.textContent = `Signed in as ${username}.`;
+      setSession(data.token, { username, is_staff: data.is_staff, email: '' });
+    } catch (err) {
+      if (status) status.textContent = err.message;
+    }
+  });
+
+  const signupForm = document.getElementById('signupForm');
+  wireFormValidation(signupForm, async (form, status) => {
+    const username = document.getElementById('signUser').value.trim();
+    const email = document.getElementById('signEmail').value.trim();
+    const password = document.getElementById('signPass').value;
+    if (status) status.textContent = 'Creating account...';
+    try {
+      const res = await fetch('/api/auth/signup/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, email, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const first = Object.values(data)[0];
+        throw new Error(Array.isArray(first) ? first[0] : 'Could not create account.');
+      }
+      form.reset();
+      if (status) status.textContent = `Account created for ${username}.`;
+      setSession(data.token, { username, email, is_staff: false });
+    } catch (err) {
+      if (status) status.textContent = err.message;
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TalentPulse: job board and resume tracker for hiring teams</title>
+<meta name="description" content="TalentPulse connects candidates and hiring teams with full-text job search, PDF and DOCX resume storage up to 5 MB, and six-stage application tracking.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TalentPulse: job board and resume tracker for hiring teams">
+<meta property="og:description" content="Full-text job search, PDF and DOCX resume storage up to 5 MB, and six-stage application tracking.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f7f9fa">
+<!-- <link rel="canonical" href="https://talentpulse.example/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f7f9fa; --p-surface: #ecf0f2; --p-ink: #1f3038; --p-muted: #5d6b72;
+  --p-accent: #0d7480; --p-accent-ink: #ffffff; --p-action: #0d7480; --p-action-ink: #ffffff;
+  --p-inv-bg: #1f3038; --p-inv-surface: #2c3c44; --p-inv-ink: #f7f9fa; --p-inv-muted: #9ea7ab;
+  --p-inv-accent: #f7f9fa; --p-inv-accent-ink: #1f3038; --p-inv-action: #f7f9fa; --p-inv-action-ink: #1f3038;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/doc/fragment.css">
+<link rel="stylesheet" href="assets/ui/search/fragment.css">
+<link rel="stylesheet" href="assets/ui/files/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/ui/stat/fragment.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+<style>
+  .menu-card .panel { --p-h: 200px; }
+  /* ensure UI fragment muted & soft tokens meet 4.5:1 on light surfaces */
+  .ui { --u-muted: #455158; --u-soft: #4e5b62; }
+  /* outline secondary pill in ink so it stands >= 1.5:1 off sky ground */
+  html[data-buttons="pill"] .btn--secondary { background: var(--bg); color: var(--ink); border-color: color-mix(in oklab, var(--ink) 45%, transparent); }
+  html[data-buttons="pill"] .btn--secondary:hover { background: var(--surface); border-color: var(--ink); }
+  /* active section indicator in nav bar on scroll */
+  .nav__link[aria-current="true"]::after { content: ""; position: absolute; left: var(--s-3); right: var(--s-3); bottom: -2px; height: 2px; border-radius: 2px; background: var(--accent); }
+  @media (min-width: 1024px) and (max-width: 1279px) { .nav__link[aria-current="true"]::after { left: var(--s-2); right: var(--s-2); } }
+  /* hero collage pieces inside .hero__art (layout-v4.md, collage) */
+  .hero__art > .ly-piece--main { width: calc(100% - var(--s-8) + var(--ly-cut)); }
+  .hero__art .ui-win { width: 100%; }
+  .hero__art .ui-win__main { padding-right: var(--ly-cut-room); }
+  .hero__art .ui-win__cols, .hero__art .ui-win__row { grid-template-columns: 24px 92px minmax(0, 1fr) 104px; }
+  .hero__art .ui-win__age { display: none; }
+  .hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; z-index: 2; padding: var(--s-4); }
+  .tp-note__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); margin-bottom: var(--s-2); }
+  .tp-note__title { font: 500 13px/18px var(--font-text); color: var(--u-ink); }
+  .tp-note__chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; font: 500 12px/1 var(--font-text); background: var(--u-tint); color: var(--u-accent-text); }
+  .tp-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 13px; line-height: 18px; color: var(--u-muted); border-top: 1px solid var(--u-line); }
+  .tp-note__line b { font-weight: 500; color: var(--u-ink); }
+  .tp-note__ico { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--u-fill-2); color: var(--u-ink); font-size: 12px; font-weight: 600; }
+  @media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 270px; } }
+  @media (max-width: 639px) { .hero__art .ui-win { width: 100%; } .hero__art .ui-win__cols, .hero__art .ui-win__row { grid-template-columns: 24px minmax(0, 1fr) 96px; } .hero__art .ui-win__who { display: none; } }
+
+  /* app-frame (sections-library.md) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel, .app > .app__pane > .ui-doc { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  .app__pane .ui-doc__page { padding-bottom: 132px; }
+  .app__pane .ui-doc__note { position: static; margin: var(--s-4) var(--s-6) var(--s-6); width: auto; max-width: 340px; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 240px; }
+    .app > .app__pane::after { display: none; }
+    .app__pane .ui-doc__page { padding-bottom: var(--s-3); }
+    .app__pane .ui-doc__note { margin: var(--s-3) var(--s-5) var(--s-5); }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+    .app__pane .ui-doc__page { padding: var(--s-4) var(--s-4) var(--s-2); }
+    .app__pane .ui-doc__text { font-size: 13px; line-height: 18px; margin-top: var(--s-2); }
+    .app__pane .ui-doc__note { margin: var(--s-2) var(--s-4) var(--s-4); padding: var(--s-2) var(--s-3); max-width: none; }
+  }
+
+  /* features 2x2 panel height */
+  #features .panel { --p-h: 364px; }
+  #features .ui-search__caret { animation: none; }
+  @media (min-width: 1280px) { #features .panel { min-height: 364px; } }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    #features { --padt: 72px; --padb: 48px; }
+    #features .section-head--split { margin-bottom: var(--s-4); }
+    #features .card--row > p { min-height: 0; font-size: var(--t-small); line-height: 1.4; }
+    #features .card.card--open > .panel { --p-h: 224px; min-height: 224px; margin-top: var(--s-3); }
+    #features .ui-search__foot { display: none; }
+    #features .ui-notify .at-rise { --ay: 16px; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #features { --h: 1; --padt: 64px; --padb: 28px; }
+    #features > .wrap { grid-template-rows: auto auto; row-gap: var(--s-5); align-content: start; }
+    #features .section-head--split { margin-bottom: var(--s-4); }
+    #features .card--row > p { font-size: var(--t-small); line-height: 1.4; min-height: 0; }
+    #features .card.card--open > .panel { margin-top: var(--s-3); --p-h: 204px; min-height: 204px; }
+  }
+  @media (max-width: 639px) {
+    #features { --padt: 64px; --padb: 28px; }
+    #features .section-head--split { margin-bottom: var(--s-4); gap: var(--s-2); }
+    #features .card--row > h3 { font-size: 18px; }
+    #features .card--row > p { font-size: var(--t-small); line-height: 1.35; }
+    #features .card.card--open > .panel { margin-top: var(--s-3); --p-h: 156px; min-height: 156px; }
+    #features .stage { --fade-h: 24px; }
+    #features .ui-search__foot { display: none; }
+    #features .ui-search__field { height: 40px; }
+    #features .ui-search__group { padding: 8px 14px 2px; }
+    #features .ui-search__list { min-height: 0; padding-bottom: 6px; }
+    #features .ui-search__row { height: 38px; }
+  }
+
+  /* statement liquid-type spacing on shared 5/7 split line */
+  #statement .wrap { display: grid; align-content: start; gap: var(--s-6); }
+  #statement .statement__foot { align-items: start; }
+  #statement .statement__lead { font-size: var(--t-lead); color: var(--ink); max-width: 42ch; }
+  #statement .statement__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); margin: 0; }
+  #statement .statement__facts dt { font-size: var(--t-small); color: var(--muted); }
+  #statement .statement__facts dd { margin: var(--s-1) 0 0; font-size: var(--t-h3); font-weight: 500; }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #statement .wrap { gap: var(--s-9); padding-block: var(--s-5); }
+    #statement .mo-lt__type { font-size: clamp(78px, 11.5vw, 112px); line-height: 1.04; }
+    #statement .statement__foot { row-gap: var(--s-7); }
+    #statement .statement__facts { gap: var(--s-6); margin-top: var(--s-4); }
+    #statement .statement__facts > div { padding-block: var(--s-3); }
+  }
+  @media (max-width: 639px) {
+    #statement .wrap { gap: var(--s-5); }
+    #statement .mo-lt__type { font-size: clamp(36px, 10vw, 56px); }
+  }
+
+  /* dark-band tabs-tour: underline indicator (no container-wide rule border) & light UI tokens */
+  #pipeline .tabs { gap: var(--s-5); }
+  #pipeline .tab { border-radius: 0; border: 0; background: transparent; padding: var(--s-2) 0; color: var(--muted); }
+  #pipeline .tab[aria-selected="true"] { color: var(--ink); background: transparent; border-color: transparent; }
+  #pipeline .m-tab-ind { top: calc(var(--h, 40px) - 2px); height: 2px; border-radius: 2px; background: var(--ink); }
+  .tabs-copy { margin-top: var(--s-6); min-height: 112px; display: grid; align-content: start; gap: var(--s-4); }
+  .tabs-copy p { color: var(--ink); max-width: 44ch; }
+  #pipeline .frame--split {
+    min-height: 480px;
+    background-color: var(--ground-bg);
+    background-image:
+      radial-gradient(70% 90% at 12% 0%, color-mix(in oklab, var(--ground-surface) 92%, white), transparent 70%),
+      radial-gradient(60% 80% at 100% 100%, color-mix(in oklab, var(--ground-accent) 34%, var(--ground-bg)), transparent 72%);
+    --bg: var(--ground-bg); --surface: var(--ground-surface); --ink: var(--ground-ink); --muted: var(--ground-muted);
+    --fx-bg: #ffffff; --fx-surface: #ecf0f2; --fx-ink: #1f3038; --fx-muted: #455158; --fx-accent: #0d7480;
+  }
+  #pipeline .frame--split .ui {
+    --u-bg: #ffffff; --u-surface: #ecf0f2; --u-fill: #f6f8fa; --u-fill-2: #edf0f2;
+    --u-ink: #1f3038; --u-muted: #455158; --u-soft: #4e5b62;
+    --u-line: rgb(31 48 56 / .1); --u-line-2: rgb(31 48 56 / .16); --u-border: rgb(31 48 56 / .14);
+  }
+  #roles .frame--split { min-height: 560px; padding: var(--s-5); background: var(--card); }
+  #roles .dg { width: 100%; height: 100%; }
+  #roles .dg .dg-node, #roles .dg .dg-cap { transition: none !important; }
+  #faq .tp-stack-icons { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-4); }
+  #faq .tp-stack-icons img { width: 28px; height: 28px; }
+  .tp-faq-note { margin-top: var(--s-3); font-size: var(--t-small); }
+  @media (min-width: 1280px) {
+    #faq .faq__item { padding-block: 44px; }
+    #faq .faq__item:first-child { padding-top: 0; padding-bottom: 44px; }
+    #faq .tp-stack-icons { margin-top: var(--s-6); }
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    #faq .faq__item { padding-block: 38px; }
+    #faq .faq__item:first-child { padding-top: 0; padding-bottom: 38px; }
+    #faq .tp-stack-icons { margin-top: var(--s-6); }
+  }
+  .tp-legal-left { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-5); }
+  .tp-legal-links { display: inline-flex; align-items: center; gap: var(--s-5); }
+  @media (min-width: 640px) and (max-width: 1023px) {
+    #faq .faq__item { padding-block: 52px; }
+    #faq .faq__item:first-child { padding-top: 0; padding-bottom: 52px; }
+    #faq .tp-stack-icons { margin-top: var(--s-6); }
+    .footer__legal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; }
+    .tp-legal-left { display: contents; }
+    .tp-legal-note { grid-column: 3 / -1; justify-self: end; text-align: right; }
+    footer#contact .closing__cta { padding-block: var(--s-7); gap: var(--s-6); }
+    footer#contact .closing__links { padding-top: var(--s-5); }
+    footer#contact .footer__col li a { padding-block: 6px; display: inline-block; }
+    #pipeline .frame--split { min-height: 420px; height: 420px; margin-top: var(--s-7); }
+    #roles .frame--split { min-height: 440px; height: 440px; margin-top: var(--s-7); }
+  }
+  @media (max-width: 639px) {
+    #pipeline .frame--split { min-height: 220px; height: 220px; margin-top: var(--s-6); }
+    #roles .stack-5 { gap: var(--s-3); }
+    #roles .frame--split { min-height: 210px; height: 210px; margin-top: var(--s-4); padding: var(--s-3); }
+    #faq { --padt: 76px; --padb: 28px; }
+    #faq .stack-4 { gap: var(--s-2); }
+    #faq .tp-stack-icons { margin-top: var(--s-2); }
+    #faq .faq__item { padding-block: var(--s-3); gap: var(--s-1); }
+    #faq .faq__item > h3 { font-size: var(--t-body); }
+    footer#contact { --padt: 76px; --padb: 52px; }
+    footer#contact > .wrap { row-gap: var(--s-3); grid-template-rows: auto auto; align-content: space-between; }
+    footer#contact .closing__cta { gap: var(--s-2); }
+    footer#contact .closing__links .stack-4 { gap: var(--s-1); }
+    footer#contact .closing__links .footer__lede { font-size: var(--t-small); }
+    footer#contact .closing__links .grid { row-gap: var(--s-2); }
+    footer#contact .footer__col h3 { margin-bottom: var(--s-1); }
+    footer#contact .footer__legal { padding-top: var(--s-2); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-1) var(--gutter); align-items: center; }
+    .tp-legal-left { display: contents; }
+    .tp-legal-note { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero collage, nav nav-cards, close close-type, footer footer-columns, rhythm dark-band, buttons pill, mark initial, ground sky, effect silk-folds, card fluted-glass
+     moments: liquid-type on #statement -->
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#1f3038"/><path d="M6.5 7.2h11v2.1h-4.35V17.5h-2.3V9.3H6.5V7.2Z" fill="#f7f9fa"/></svg>TalentPulse</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#workspace">Job queue <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <a class="menu-card span-4" href="candidate-dashboard.html">
+              <div class="panel">
+                <div class="stage stage--fade-br">
+                  <div class="at-corner" style="--ax:24px;--ay:24px">
+                    <div class="ui ui-panel ui-search" data-ui="search">
+                      <div class="ui-search__field">
+                        <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+                        <span class="ui-search__q"><span>Node.js remote</span></span>
+                      </div>
+                      <ul class="ui-search__list">
+                        <li class="ui-search__row is-sel"><span class="ui-search__t"><b>Node.js</b> Backend</span><span class="ui-search__m">Remote</span></li>
+                        <li class="ui-search__row"><span class="ui-search__t"><b>React</b> Specialist</span><span class="ui-search__m">SF</span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="t-card">Candidate Workspace</span>
+              <span class="t-small muted">Search open roles, store resumes and track stages</span>
+            </a>
+            <a class="menu-card span-4" href="employer-dashboard.html">
+              <div class="panel">
+                <div class="stage stage--fade-br">
+                  <div class="at-corner" style="--ax:24px;--ay:24px">
+                    <div class="ui ui-notify" data-ui="notify">
+                      <ul class="ui-notify__list">
+                        <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">AJ</span><span class="ui-note__text"><span class="ui-note__title">Alex Johnson applied<time>now</time></span><span class="ui-note__body">alex_resume.pdf attached</span></span></li>
+                        <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="3">HP</span><span class="ui-note__text"><span class="ui-note__title">Hannah Park shortlisted<time>8m</time></span><span class="ui-note__body">React Specialist</span></span></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="t-card">Employer Desk</span>
+              <span class="t-small muted">Publish roles, inspect resumes and update stages</span>
+            </a>
+            <a class="menu-card span-4" href="admin-dashboard.html">
+              <div class="panel">
+                <div class="stage stage--fade-br">
+                  <div class="at-corner" style="--ax:24px;--ay:24px">
+                    <div class="ui ui-panel ui-stat" data-ui="stat" data-from="14" data-to="18" data-suffix="">
+                      <div class="ui-stat__head">
+                        <div class="ui-stat__top"><span class="ui-stat__label">Active roles</span><span class="ui-stat__range">Open</span></div>
+                        <div class="ui-stat__line"><span class="ui-stat__num" data-stat-num>18</span><span class="ui-stat__sub">across 4 locations</span></div>
+                      </div>
+                      <div class="ui-stat__chart">
+                        <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                          <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
+                          <path class="ui-stat__cover" fill-rule="evenodd" d=""/>
+                          <g class="ui-stat__bars"><rect rx="3" x="0.00" y="64" width="21.14" height="56"/><rect rx="3" x="29.14" y="54" width="21.14" height="66"/><rect rx="3" x="58.29" y="58" width="21.14" height="62"/><rect rx="3" x="87.43" y="44" width="21.14" height="76"/><rect rx="3" x="116.57" y="48" width="21.14" height="72"/><rect rx="3" x="145.71" y="38" width="21.14" height="82"/><rect rx="3" x="174.86" y="42" width="21.14" height="78"/><rect rx="3" x="204.00" y="32" width="21.14" height="88"/><rect rx="3" x="233.14" y="36" width="21.14" height="84"/><rect rx="3" x="262.29" y="26" width="21.14" height="94"/><rect rx="3" x="291.43" y="30" width="21.14" height="90"/><rect rx="3" x="320.57" y="22" width="21.14" height="98"/><rect rx="3" x="349.71" y="28" width="21.14" height="92"/><rect rx="3" x="378.86" y="18" width="21.14" height="102"/></g>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="t-card">Admin Console</span>
+              <span class="t-small muted">Review user status, locations and stage counts</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#features">Job features</a></div>
+      <div class="nav__item"><a class="nav__link" href="#pipeline">Workspaces</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="login.html">Sign in</a>
+      <a class="btn btn--primary" href="candidate-dashboard.html">Find jobs<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">Job board and resume tracker for teams</h1>
+        <p class="hero__lead">Candidates upload PDF, DOC or DOCX resumes up to 5&nbsp;MB and track six hiring stages. Hiring teams review applicants from one desk.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="candidate-dashboard.html">Find jobs<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="employer-dashboard.html">Start hiring</a>
+        </div>
+        <p class="hero__proof">Duplicate-apply protection and role-based access for candidates, employers and admins.</p>
+      </div>
+      <div class="hero__art span-6 start-7" data-fx="silk-folds" data-fx-seed="11" role="img" aria-label="TalentPulse candidate application queue with resume attachment and status update card">
+        <div class="ly-piece ly-piece--main ui ui-panel ui-win" data-ui="window" aria-hidden="true">
+          <div class="ui-win__bar">
+            <span class="ui-dots"><i></i><i></i><i></i></span>
+            <span class="ui-win__crumb">TalentPulse <i>/</i> <b>Queue</b></span>
+            <span class="ui-spacer"></span>
+            <span class="ui-win__search"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+          </div>
+          <div class="ui-win__body">
+            <nav class="ui-win__side">
+              <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>Open<em>14</em></span>
+              <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>Shortlist<em>4</em></span>
+              <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Interview<em>3</em></span>
+              <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Hired</span>
+              <span class="ui-win__label">Types</span>
+              <span class="ui-win__nav"><span class="ui-win__hash">#</span>Full-time</span>
+              <span class="ui-win__nav"><span class="ui-win__hash">#</span>Remote</span>
+            </nav>
+            <div class="ui-win__main">
+              <div class="ui-win__cols"><span>Candidate</span><span>Role</span><span>Stage</span></div>
+              <ul class="ui-win__rows">
+                <li class="ui-win__row is-sel"><span class="ui-avatar" data-tone="1">AJ</span><span class="ui-win__who">Alex Johnson</span><span class="ui-win__sub">Node.js API</span><span class="ui-win__st is-work">Under review</span></li>
+                <li class="ui-win__row"><span class="ui-avatar" data-tone="3">HP</span><span class="ui-win__who">Hannah Park</span><span class="ui-win__sub">React UI</span><span class="ui-win__st is-you">Shortlisted</span></li>
+                <li class="ui-win__row"><span class="ui-avatar" data-tone="4">SC</span><span class="ui-win__who">Samira Chen</span><span class="ui-win__sub">API Lead</span><span class="ui-win__st">Interview</span></li>
+                <li class="ui-win__row"><span class="ui-avatar" data-tone="2">DK</span><span class="ui-win__who">David Kim</span><span class="ui-win__sub">Systems UI</span><span class="ui-win__st">Applied</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="ly-piece ly-piece--note ui ui-panel" aria-hidden="true">
+          <div class="tp-note__head"><span class="tp-note__title">Application submitted</span><span class="tp-note__chip">Applied</span></div>
+          <div class="tp-note__line"><span class="tp-note__ico">&#10003;</span><span><b>alex_resume.pdf</b> attached</span></div>
+          <div class="tp-note__line"><span class="tp-note__ico">&#10003;</span><span>Sent to <b>TechCorp Inc.</b></span></div>
+          <div class="tp-note__line"><span class="tp-note__ico">&#10003;</span><span>Email confirmation queued</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="workspace" aria-labelledby="workspace-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <h2 id="workspace-h">Job queue and resume viewer</h2>
+        </div>
+        <div class="span-6 start-7 stack-4">
+          <p>Review open roles beside candidate resumes, check skill matches and update hiring stages from applied to hired in one window.</p>
+          <a class="link" href="employer-dashboard.html">Open employer desk</a>
+        </div>
+      </div>
+      <div class="ui app fill" role="img" aria-label="TalentPulse applicant queue beside an open candidate resume document" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">TechCorp <i>/</i> <b>Backend</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Filter</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.5 9h3l1 1.5h3l1-1.5h3"/><path d="M2.5 9 4 3.5h8L13.5 9v3.5h-11z"/></svg>Applicants<em>9</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="6" r="2.5"/><path d="M3.5 13.5c.6-2.3 2.4-3.5 4.5-3.5s3.9 1.2 4.5 3.5"/></svg>Shortlisted<em>4</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Interview<em>2</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Hired<em>1</em></span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Candidate</span><span>Resume</span><span>Stage</span><span>Age</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row is-sel"><span class="ui-avatar" data-tone="1">AJ</span><span class="ui-win__who">Alex Johnson</span><span class="ui-win__sub">alex_resume.pdf</span><span class="ui-win__st is-work">Shortlisted</span><span class="ui-win__age">2h</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="3">HP</span><span class="ui-win__who">Hannah Park</span><span class="ui-win__sub">hannah_cv.docx</span><span class="ui-win__st">Interview</span><span class="ui-win__age">5h</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="4">SC</span><span class="ui-win__who">Samira Chen</span><span class="ui-win__sub">samira_cv.pdf</span><span class="ui-win__st">Under review</span><span class="ui-win__age">1d</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="2">DK</span><span class="ui-win__who">David Kim</span><span class="ui-win__sub">david_cv.pdf</span><span class="ui-win__st">Applied</span><span class="ui-win__age">1d</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="5">ER</span><span class="ui-win__who">Elena Rossi</span><span class="ui-win__sub">elena_cv.pdf</span><span class="ui-win__st is-done">Hired</span><span class="ui-win__age">2d</span></li>
+                  <li class="ui-win__row"><span class="ui-avatar" data-tone="3">CA</span><span class="ui-win__who">Chris Alvarez</span><span class="ui-win__sub">chris_cv.docx</span><span class="ui-win__st">Applied</span><span class="ui-win__age">2d</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-doc" data-ui="doc">
+            <article class="ui-doc__page">
+              <div class="ui-doc__label">alex_resume.pdf &middot; 102&nbsp;KB &middot; Default resume</div>
+              <div class="ui-doc__title">Alex Johnson &mdash; Full-Stack Developer</div>
+              <div class="ui-doc__text">Four years building production REST APIs with <mark class="ui-doc__mark is-on">Node.js, Express and MongoDB</mark>. Designed text-indexed job search queries and role-based JWT middleware.</div>
+              <div class="ui-doc__text">Implemented <mark class="ui-doc__mark" data-kind="Skill match" data-msg="Matches 4 of 4 required skills: Node.js, MongoDB, Express, JWT." data-where="Senior Node.js Backend Engineer">Multer validation and Mongoose schemas</mark> with duplicate-application guards and SMTP email dispatch.</div>
+              <div class="ui-doc__text">B.S. in Computer Science, New York, NY. Available for remote backend engineering roles.</div>
+            </article>
+            <aside class="ui-doc__note ui-panel is-on" aria-live="polite">
+              <div class="ui-doc__kind"><span class="ui-doc__dot"></span><span data-doc-kind>Stage update</span></div>
+              <div class="ui-doc__msg" data-doc-msg>Moved from Applied to Shortlisted by TechCorp HR.</div>
+              <div class="ui-doc__where" data-doc-where>Salary range: $90,000 - $130,000</div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2 g2m ground-surface" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head section-head--split">
+          <h2 id="features-h">Job features. <span class="muted">Four tools for resumes and hiring stages.</span></h2>
+          <a class="link" href="candidate-dashboard.html">Browse open jobs</a>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Search jobs by skill</h3>
+            <p>Full-text search scans job titles, descriptions and skills with location and type filters.</p>
+            <div class="panel" data-fx="fluted-glass" data-fx-seed="21" role="img" aria-label="Job search window filtering for Node.js remote roles">
+              <div class="stage"><div class="at-rise fit" style="--fit-max:400px;--ax:max(24px, 50% - 200px);--ay:28px;--ay-sm:12px" data-ui-loop>
+                <div class="ui ui-panel ui-search" data-ui="search">
+                  <div class="ui-search__field">
+                    <svg class="ui-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+                    <span class="ui-search__q"><span data-search-q>Node.js remote</span><i class="ui-search__caret"></i></span>
+                    <kbd class="ui-search__kbd">Ctrl K</kbd>
+                  </div>
+                  <div class="ui-search__group">Open roles</div>
+                  <ul class="ui-search__list" data-search-list>
+                    <li class="ui-search__row is-sel"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t"><b>Node.js</b> Backend</span><span class="ui-search__m">Remote</span></li>
+                    <li class="ui-search__row"><span class="ui-search__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/></svg></span><span class="ui-search__t">MongoDB Lead</span><span class="ui-search__m">Full-time</span></li>
+                  </ul>
+                  <div class="ui-search__foot"><span><kbd>&uarr;</kbd><kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to apply</span></div>
+                </div>
+              </div></div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Store PDF and DOCX resumes</h3>
+            <p>Upload PDF, DOC or DOCX files up to 5&nbsp;MB and keep one default file ready.</p>
+            <div class="panel" data-fx="fluted-glass" data-fx-seed="22" role="img" aria-label="Candidate resume library showing PDF and DOCX files">
+              <div class="stage stage--fade-br"><div class="at-corner wide" style="--w:620px;--ax:36px;--ay:36px">
+                <div class="ui ui-files" data-ui="files" data-reading="Checking {n} of {total}">
+                  <div class="ui-files__status"><span class="ui-dot"></span><span data-files-status>4 resumes stored</span></div>
+                  <ul class="ui-files__grid">
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><img data-icon="pdf" src="assets/icons/pdf.svg" width="24" height="24" loading="lazy" alt=""></span>
+                      <span class="ui-file__name">alex_resume.pdf</span>
+                      <span class="ui-file__kind">PDF &middot; Default</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><img data-icon="docx" src="assets/icons/docx.svg" width="24" height="24" loading="lazy" alt=""></span>
+                      <span class="ui-file__name">hannah_cv.docx</span>
+                      <span class="ui-file__kind">DOCX &middot; 118 KB</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><img data-icon="pdf" src="assets/icons/pdf.svg" width="24" height="24" loading="lazy" alt=""></span>
+                      <span class="ui-file__name">samira_cv.pdf</span>
+                      <span class="ui-file__kind">PDF &middot; 204 KB</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                    <li class="ui-file is-done">
+                      <span class="ui-file__icon"><img data-icon="docx" src="assets/icons/docx.svg" width="24" height="24" loading="lazy" alt=""></span>
+                      <span class="ui-file__name">chris_cv.docx</span>
+                      <span class="ui-file__kind">DOCX &middot; 96 KB</span>
+                      <span class="ui-file__bar"><i></i></span>
+                      <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    </li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="group">
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Track 6 hiring stages</h3>
+          <p>Every application logs timestamped updates from applied through interview and hire.</p>
+          <div class="panel" data-fx="fluted-glass" data-fx-seed="23" role="img" aria-label="Application pipeline checklist showing completed and upcoming stages">
+            <div class="stage"><div class="at-rise fit" style="--fit-max:380px;--ax:max(24px, 50% - 190px);--ay:36px;--ay-sm:16px">
+              <div class="ui ui-panel ui-checks" data-ui="checklist">
+                <div class="ui-checks__head">
+                  <div class="ui-title">Application stages</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-checks-count>3 of 3</div>
+                </div>
+                <div class="ui-checks__bar"><i data-checks-bar style="--k:1"></i></div>
+                <ul class="ui-checks__list">
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Applied with default resume</span></li>
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Under review by TechCorp HR</span></li>
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">Shortlisted for interview</span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Notify teams on job updates</h3>
+          <p>Employers get emailed on new resumes, and candidates receive stage updates by email.</p>
+          <div class="panel" data-fx="fluted-glass" data-fx-seed="24" role="img" aria-label="Notification feed of new resume submissions and stage transitions">
+            <div class="stage"><div class="at-rise fit" style="--fit-max:390px;--ax:max(24px, 50% - 195px);--ay:10px;--ay-sm:8px">
+              <div class="ui ui-notify" data-ui="notify">
+                <ul class="ui-notify__list" data-notify-list>
+                  <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="1">AJ</span><span class="ui-note__text"><span class="ui-note__title">New resume received<time>now</time></span><span class="ui-note__body">Node.js Engineer</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Review</span></li>
+                  <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="3">HP</span><span class="ui-note__text"><span class="ui-note__title">Stage set to Interview<time>6m</time></span><span class="ui-note__body">React Specialist</span></span></li>
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Duplicate check passed<time>18m</time></span><span class="ui-note__body">Unique job and candidate</span></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="statement" aria-labelledby="statement-h">
+    <div class="wrap">
+      <h2 class="mo-lt__type" id="statement-h" data-moment="liquid-type" data-moment-opts='{"strength":0.9,"radius":0.3}'>Every job and resume</h2>
+      <div class="grid statement__foot">
+        <p class="statement__lead span-5">TalentPulse keeps every job and resume on one ledger. Candidates apply once per role with their default resume while hiring teams advance stages in one database.</p>
+        <dl class="statement__facts span-6 start-7">
+          <div><dt>Max upload</dt><dd>5&nbsp;MB per file</dd></div>
+          <div><dt>Resume types</dt><dd>PDF, DOC, DOCX</dd></div>
+          <div><dt>Hiring stages</dt><dd>6 tracked states</dd></div>
+          <div><dt>Workspaces</dt><dd>3 role views</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="pipeline" aria-labelledby="pipeline-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <div class="section-head">
+            <h2 id="pipeline-h">Workspaces for 3 hiring roles</h2>
+            <p>Switch between candidate resume storage, employer stage reviews and admin telemetry.</p>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Platform workspaces">
+            <button class="tab" type="button" role="tab" aria-selected="true" aria-controls="tab-candidate screen-candidate">Candidate</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-employer screen-employer">Employer</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-admin screen-admin">Admin</button>
+          </div>
+          <div class="tabs-copy">
+            <div id="tab-candidate" role="tabpanel">
+              <p>Filter open jobs by keyword, location and type, upload up to 5&nbsp;MB resumes and watch each application stage update.</p>
+              <a class="link" href="candidate-dashboard.html">Open candidate workspace</a>
+            </div>
+            <div id="tab-employer" role="tabpanel" hidden>
+              <p>Publish roles with salary bands and skill lists, inspect candidate resumes and advance applicants across six hiring stages.</p>
+              <a class="link" href="employer-dashboard.html">Open employer desk</a>
+            </div>
+            <div id="tab-admin" role="tabpanel" hidden>
+              <p>Inspect user counts, open positions, stage breakdowns and top hiring locations, and activate or deactivate accounts.</p>
+              <a class="link" href="admin-dashboard.html">Open admin console</a>
+            </div>
+          </div>
+        </div>
+        <div class="frame frame--split span-6 start-7" role="img" aria-label="Workspace preview switching between candidate resumes, employer controls and admin metrics">
+          <div class="stage stage--fade-br" id="screen-candidate">
+            <div class="at-corner wide" style="--w:640px;--ax:36px;--ay:40px" data-ui-loop>
+              <div class="ui ui-files" data-ui="files" data-reading="Verifying {n} of {total}">
+                <div class="ui-files__status"><span class="ui-dot"></span><span data-files-status>Default resume ready</span></div>
+                <ul class="ui-files__grid">
+                  <li class="ui-file is-done">
+                    <span class="ui-file__icon"><img data-icon="pdf" src="assets/icons/pdf.svg" width="24" height="24" loading="lazy" alt=""></span>
+                    <span class="ui-file__name">alex_resume.pdf</span>
+                    <span class="ui-file__kind">PDF &middot; Default</span>
+                    <span class="ui-file__bar"><i></i></span>
+                    <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  </li>
+                  <li class="ui-file is-done">
+                    <span class="ui-file__icon"><img data-icon="docx" src="assets/icons/docx.svg" width="24" height="24" loading="lazy" alt=""></span>
+                    <span class="ui-file__name">alex_cv.docx</span>
+                    <span class="ui-file__kind">DOCX &middot; 98 KB</span>
+                    <span class="ui-file__bar"><i></i></span>
+                    <span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="stage stage--fade-b" id="screen-employer" hidden>
+            <div class="at-right to-edge" style="--ax:32px;--ay:40px">
+              <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                <div class="ui-head">
+                  <svg class="ui-icon ui-toggles__ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 4v3.6c0 3-2.1 5.4-5 6.6-2.9-1.2-5-3.6-5-6.6V4z"/><path d="m5.8 8 1.6 1.6 3-3.2"/></svg>
+                  <div class="ui-title">Hiring controls</div>
+                  <span class="ui-spacer"></span>
+                  <div class="ui-meta" data-tg-count>4 of 5 on</div>
+                </div>
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Accept new applications</span><span class="ui-tg__sub">Role status set to open</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Accept new applications"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Require default resume</span><span class="ui-tg__sub">PDF, DOC or DOCX under 5 MB</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Require default resume"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Prevent duplicate submissions</span><span class="ui-tg__sub">Unique index per job and candidate</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Prevent duplicate submissions"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Email candidate on stage change</span><span class="ui-tg__sub">Triggered on review or interview</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Email candidate on stage change"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">Close listing after deadline</span><span class="ui-tg__sub">Manual override available</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Close listing after deadline"><i></i></button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="stage stage--fade-b" id="screen-admin" hidden>
+            <div class="at-rise to-edge" style="--w:420px;--ay:40px">
+              <div class="ui ui-panel ui-stat" data-ui="stat" data-from="24" data-to="32" data-suffix="">
+                <div class="ui-stat__head">
+                  <div class="ui-stat__top"><span class="ui-stat__label">Submitted applications</span><span class="ui-stat__range">All roles</span></div>
+                  <div class="ui-stat__line"><span class="ui-stat__num" data-stat-num>32</span><span class="ui-chip ui-chip--plain ui-stat__delta">6 stages</span><span class="ui-stat__sub">across active employers</span></div>
+                </div>
+                <div class="ui-stat__chart">
+                  <svg class="ui-stat__svg" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+                    <path class="ui-stat__grid" d="M0 30.5H400M0 60.5H400M0 90.5H400"/>
+                    <path class="ui-stat__cover" fill-rule="evenodd" d=""/>
+                    <g class="ui-stat__bars"><rect rx="3" x="0" y="64" width="21.14" height="56"/><rect rx="3" x="29.14" y="54" width="21.14" height="66"/><rect rx="3" x="58.29" y="58" width="21.14" height="62"/><rect rx="3" x="87.43" y="44" width="21.14" height="76"/><rect rx="3" x="116.57" y="48" width="21.14" height="72"/><rect rx="3" x="145.71" y="38" width="21.14" height="82"/><rect rx="3" x="174.86" y="42" width="21.14" height="78"/><rect rx="3" x="204" y="32" width="21.14" height="88"/><rect rx="3" x="233.14" y="36" width="21.14" height="84"/><rect rx="3" x="262.29" y="26" width="21.14" height="94"/><rect rx="3" x="291.43" y="30" width="21.14" height="90"/><rect rx="3" x="320.57" y="22" width="21.14" height="98"/><rect rx="3" x="349.71" y="28" width="21.14" height="92"/><rect rx="3" x="378.86" y="18" width="21.14" height="102"/></g>
+                  </svg>
+                  <div class="ui-stat__axis" aria-hidden="true"><span>Applied</span><span>Interview</span><span>Hired</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-surface" id="roles" aria-labelledby="roles-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-5">
+          <h2 id="roles-h">How TalentPulse routes jobs and resumes</h2>
+          <p class="t-lead">TalentPulse validates resume uploads with Multer, saves records in MongoDB over Express and Node.js, and sends SMTP stage alerts.</p>
+          <ul class="checks">
+            <li>JWT-authenticated candidate, employer and admin routes</li>
+            <li>Text-indexed search across job titles, descriptions and skills</li>
+          </ul>
+          <a class="link" href="login.html">Sign in to your workspace</a>
+        </div>
+        <div class="frame frame--split span-6 start-7" role="img" aria-label="Architecture diagram showing PDF and DOCX resumes routed through Node.js, React and MongoDB to email alerts">
+          <div class="dg" data-diagram><script type="application/json">{
+            "layout": "fanin",
+            "motion": {"pulse": "none"},
+            "alt": "PDF resumes, DOCX resumes and job filters flow through Node.js into MongoDB and hiring notifications.",
+            "sources": [
+              {"label": "PDF resume", "icon": "pdf", "sub": "Up to 5 MB"},
+              {"label": "DOCX resume", "icon": "docx", "sub": "Default file"},
+              {"label": "Node.js", "icon": "nodejs", "sub": "API runtime"},
+              {"label": "React", "icon": "react", "sub": "Role tags"}
+            ],
+            "target": {"label": "MongoDB", "icon": "mongodb"},
+            "then": {"label": "Email alert", "icon": "ui:mail", "meta": "SMTP"}
+          }</script></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Questions on jobs and resumes</h2>
+          <p>Resume formats, default files and duplicate checks.</p>
+          <a class="link" href="login.html">Open sign in</a>
+          <div class="tp-stack-icons" aria-hidden="true">
+            <img src="assets/icons/pdf.svg" width="28" height="28" loading="lazy" alt="">
+            <img src="assets/icons/docx.svg" width="28" height="28" loading="lazy" alt="">
+            <img src="assets/icons/nodejs.svg" width="28" height="28" loading="lazy" alt="">
+            <img src="assets/icons/mongodb.svg" width="28" height="28" loading="lazy" alt="">
+            <img src="assets/icons/react.svg" width="28" height="28" loading="lazy" alt="">
+          </div>
+          <p class="tp-faq-note muted">5&nbsp;MB max per resume.</p>
+        </div>
+        <div class="span-6 start-7">
+          <div class="faq">
+            <div class="faq__item">
+              <h3>Which resume files up to 5&nbsp;MB upload?</h3>
+              <p>PDF, DOC and DOCX files up to 5&nbsp;MB.</p>
+            </div>
+            <div class="faq__item">
+              <h3>How do default resumes work for jobs?</h3>
+              <p>The first uploaded file sets your default and switches anytime.</p>
+            </div>
+            <div class="faq__item">
+              <h3>Can candidates apply twice to one job?</h3>
+              <p>No. A unique index blocks duplicate applications per job.</p>
+            </div>
+            <div class="faq__item">
+              <h3>What 6 hiring stages do employers track?</h3>
+              <p>Applied, under review, shortlisted, interview, hired and rejected.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Find jobs on TalentPulse today</h2>
+        <p>Role-based workspaces for candidates, employers and platform administrators.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="candidate-dashboard.html">Find jobs<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#1f3038"/><path d="M6.5 7.2h11v2.1h-4.35V17.5h-2.3V9.3H6.5V7.2Z" fill="#f7f9fa"/></svg>TalentPulse</a>
+          <p class="footer__lede">Job board and resume pipeline software.</p>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Workspaces</h3>
+          <ul>
+            <li><a href="candidate-dashboard.html">Candidate</a></li>
+            <li><a href="employer-dashboard.html">Employer</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="#workspace">Queue</a></li>
+            <li><a href="#features">Features</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Platform</h3>
+          <ul>
+            <li><a href="#pipeline">Pipeline</a></li>
+            <li><a href="#faq">Questions</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Account</h3>
+          <ul>
+            <li><a href="login.html">Sign in</a></li>
+            <li><a href="admin-dashboard.html">Admin</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <span class="tp-legal-left"><span>&copy; 2026 TalentPulse</span><span class="tp-legal-links"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></span></span>
+        <span class="t-small muted tp-legal-note">Trademarks belong to their owners</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>
+<script>
+(() => {
+  const links = [...document.querySelectorAll('.nav__links .nav__link[href^="#"]')];
+  const pairs = links.map(a => [a, document.querySelector(a.getAttribute('href'))]).filter(([, s]) => s);
+  const update = () => {
+    const mid = window.scrollY + window.innerHeight * 0.35;
+    let active = null;
+    for (const [a, s] of pairs) {
+      if (s.offsetTop <= mid && s.offsetTop + s.offsetHeight > mid) active = a;
+    }
+    for (const [a] of pairs) {
+      if (a === active) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+})();
+</script>
+</body>
+</html>

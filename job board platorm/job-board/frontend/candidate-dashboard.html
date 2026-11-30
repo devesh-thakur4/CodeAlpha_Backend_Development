@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Candidate Workspace: TalentPulse job board and resume tracker</title>
+<meta name="description" content="Search open roles, manage PDF and DOCX resumes up to 5 MB, and track application stages.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f7f9fa">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="css/workspace.css">
+<style>
+:root {
+  --p-bg: #f7f9fa; --p-surface: #ecf0f2; --p-ink: #1f3038; --p-muted: #5d6b72;
+  --p-accent: #0d7480; --p-accent-ink: #ffffff; --p-action: #0d7480; --p-action-ink: #ffffff;
+  --p-inv-bg: #1f3038; --p-inv-surface: #2c3c44; --p-inv-ink: #f7f9fa; --p-inv-muted: #9ea7ab;
+  --p-inv-accent: #f7f9fa; --p-inv-accent-ink: #1f3038; --p-inv-action: #f7f9fa; --p-inv-action-ink: #1f3038;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="index.html"><span class="mark mark--initial" aria-hidden="true">T</span>TalentPulse</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="index.html">Overview</a></div>
+      <div class="nav__item"><a class="nav__link" href="candidate-dashboard.html" aria-current="page">Candidates</a></div>
+      <div class="nav__item"><a class="nav__link" href="employer-dashboard.html">Employers</a></div>
+      <div class="nav__item"><a class="nav__link" href="admin-dashboard.html">Admin</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="login.html" id="btn-sign-out">Sign in</a>
+      <button class="btn btn--primary" type="button" id="btn-upload-resume">Upload resume</button>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top" class="ws-main">
+  <div class="wrap">
+    <div class="ws-head">
+      <div>
+        <h1>Candidate Workspace</h1>
+        <p class="ws-head__sub">Filter open positions, attach a saved PDF, DOC or DOCX resume, and follow your hiring stages.</p>
+      </div>
+      <div class="ws-head__meta">
+        <div class="ws-pill" id="api-status-pill"><span class="ws-pill__dot"></span><span>Checking API</span></div>
+      </div>
+    </div>
+
+    <div class="ws-subnav">
+      <div class="ws-tabs" role="tablist" aria-label="Candidate sections">
+        <button class="ws-tab is-active" id="nav-jobs" type="button" role="tab" aria-selected="true">Browse Jobs</button>
+        <button class="ws-tab" id="nav-apps" type="button" role="tab" aria-selected="false">My Applications</button>
+        <button class="ws-tab" id="nav-resumes" type="button" role="tab" aria-selected="false">Resume Manager</button>
+      </div>
+    </div>
+
+    <div class="ws-stats">
+      <div class="ws-stat">
+        <div class="ws-stat__label">Open roles shown</div>
+        <div class="ws-stat__val" id="stat-open-jobs">3</div>
+      </div>
+      <div class="ws-stat">
+        <div class="ws-stat__label">Applications submitted</div>
+        <div class="ws-stat__val" id="stat-apps-count">1</div>
+      </div>
+      <div class="ws-stat">
+        <div class="ws-stat__label">Resumes stored</div>
+        <div class="ws-stat__val" id="stat-resumes-count">1</div>
+      </div>
+    </div>
+
+    <div class="ws-toast" id="candidate-toast" role="status" hidden></div>
+
+    <section class="ws-filter" id="search-bar" aria-label="Filter jobs">
+      <div class="ws-field">
+        <label for="search-input">Keyword or skill</label>
+        <input class="ws-input" id="search-input" type="text" placeholder="Search titles, descriptions or skills">
+      </div>
+      <div class="ws-field">
+        <label for="location-select">Location</label>
+        <select class="ws-select" id="location-select">
+          <option value="">All locations</option>
+          <option value="Remote">Remote</option>
+          <option value="San Francisco, CA">San Francisco, CA</option>
+          <option value="New York, NY">New York, NY</option>
+        </select>
+      </div>
+      <div class="ws-field">
+        <label for="type-select">Job type</label>
+        <select class="ws-select" id="type-select">
+          <option value="">All types</option>
+          <option value="full-time">Full-time</option>
+          <option value="part-time">Part-time</option>
+          <option value="contract">Contract</option>
+          <option value="internship">Internship</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="ws-section" id="section-jobs">
+      <div class="ws-section__head">
+        <h2>Open positions</h2>
+      </div>
+      <div class="ws-grid-2" id="jobs-grid"></div>
+    </section>
+
+    <section class="ws-section" id="section-applications" hidden>
+      <div class="ws-section__head">
+        <h2>My applications</h2>
+      </div>
+      <div class="ws-stack" id="applications-list"></div>
+    </section>
+
+    <section class="ws-section" id="section-resumes" hidden>
+      <div class="ws-section__head">
+        <h2>Resume Manager</h2>
+      </div>
+      <div class="ws-card" style="margin-bottom: var(--s-5);">
+        <form class="ws-form" id="upload-form">
+          <div class="ws-field">
+            <label for="resume-file">Upload resume (PDF, DOC or DOCX, maximum 5 MB)</label>
+            <input class="ws-input" id="resume-file" type="file" accept=".pdf,.doc,.docx" required>
+          </div>
+          <label style="display:flex;align-items:center;gap:10px;font-size:var(--t-small);">
+            <input type="checkbox" id="resume-default" checked style="width:18px;height:18px;">
+            <span>Set as default resume for new applications</span>
+          </label>
+          <div>
+            <button class="btn btn--primary" type="submit">Upload resume</button>
+          </div>
+        </form>
+      </div>
+      <div class="ws-stack" id="resumes-list"></div>
+    </section>
+  </div>
+</main>
+
+<div class="ws-modal-backdrop" id="apply-modal" role="dialog" aria-modal="true" aria-labelledby="modal-job-title">
+  <div class="ws-modal">
+    <div class="ws-modal__head">
+      <h2 id="modal-job-title">Apply for role</h2>
+      <button class="ws-modal__close" id="modal-close-btn" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="ws-modal__body">
+      <div class="ws-toast" id="modal-toast" role="status" hidden></div>
+      <form class="ws-form" id="apply-form">
+        <input type="hidden" id="apply-job-id">
+        <div class="ws-field">
+          <label for="apply-resume-select">Attached resume</label>
+          <select class="ws-select" id="apply-resume-select"></select>
+        </div>
+        <div class="ws-field">
+          <label for="apply-cover">Cover letter</label>
+          <textarea class="ws-textarea" id="apply-cover" placeholder="Outline relevant experience and recent projects..." required></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="ws-modal__foot">
+      <button class="btn btn--secondary" id="modal-cancel-btn" type="button">Cancel</button>
+      <button class="btn btn--primary" id="modal-submit-btn" type="button">Submit application</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in: TalentPulse job board and resume tracker</title>
+<meta name="description" content="Sign in or register a Candidate or Employer account on TalentPulse.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f7f9fa">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="css/workspace.css">
+<style>
+:root {
+  --p-bg: #f7f9fa; --p-surface: #ecf0f2; --p-ink: #1f3038; --p-muted: #5d6b72;
+  --p-accent: #0d7480; --p-accent-ink: #ffffff; --p-action: #0d7480; --p-action-ink: #ffffff;
+  --p-inv-bg: #1f3038; --p-inv-surface: #2c3c44; --p-inv-ink: #f7f9fa; --p-inv-muted: #9ea7ab;
+  --p-inv-accent: #f7f9fa; --p-inv-accent-ink: #1f3038; --p-inv-action: #f7f9fa; --p-inv-action-ink: #1f3038;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="index.html"><span class="mark mark--initial" aria-hidden="true">T</span>TalentPulse</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="index.html">Overview</a></div>
+      <div class="nav__item"><a class="nav__link" href="candidate-dashboard.html">Candidates</a></div>
+      <div class="nav__item"><a class="nav__link" href="employer-dashboard.html">Employers</a></div>
+      <div class="nav__item"><a class="nav__link" href="admin-dashboard.html">Admin</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="login.html" aria-current="page">Sign in</a>
+      <a class="btn btn--primary" href="candidate-dashboard.html">Find jobs</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top" class="ws-main">
+  <div class="wrap">
+    <div class="ws-head">
+      <div>
+        <h1>Account access</h1>
+        <p class="ws-head__sub">Sign in with your Candidate, Employer or Admin account, or register a new profile.</p>
+      </div>
+      <div class="ws-head__meta">
+        <div class="ws-pill" id="api-status-pill"><span class="ws-pill__dot"></span><span>Checking API</span></div>
+      </div>
+    </div>
+
+    <div class="ws-auth-grid">
+      <div class="ws-card">
+        <h2 class="ws-card__title">Seeded demo accounts</h2>
+        <p class="ws-card__sub">Fill credentials from <code>seed.js</code> to test each workspace role.</p>
+        <div class="ws-demo-list">
+          <div class="ws-demo-item">
+            <div>
+              <strong>Alex Johnson</strong>
+              <div class="ws-card__sub">alex@candidate.com &middot; Candidate</div>
+            </div>
+            <button class="btn btn--secondary" type="button" data-demo-email="alex@candidate.com">Use</button>
+          </div>
+          <div class="ws-demo-item">
+            <div>
+              <strong>TechCorp HR</strong>
+              <div class="ws-card__sub">hr@techcorp.com &middot; Employer</div>
+            </div>
+            <button class="btn btn--secondary" type="button" data-demo-email="hr@techcorp.com">Use</button>
+          </div>
+          <div class="ws-demo-item">
+            <div>
+              <strong>System Admin</strong>
+              <div class="ws-card__sub">admin@jobboard.com &middot; Admin</div>
+            </div>
+            <button class="btn btn--secondary" type="button" data-demo-email="admin@jobboard.com">Use</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ws-card">
+        <div class="ws-tabs" role="tablist" aria-label="Authentication mode">
+          <button class="ws-tab is-active" id="tab-btn-login" type="button" role="tab" aria-selected="true">Sign in</button>
+          <button class="ws-tab" id="tab-btn-register" type="button" role="tab" aria-selected="false">Create account</button>
+        </div>
+
+        <div class="ws-toast" id="auth-toast" role="status" hidden></div>
+
+        <div id="pane-login">
+          <form class="ws-form" id="login-form">
+            <div class="ws-field">
+              <label for="login-email">Email</label>
+              <input class="ws-input" id="login-email" type="email" autocomplete="email" required placeholder="alex@candidate.com">
+            </div>
+            <div class="ws-field">
+              <label for="login-password">Password</label>
+              <input class="ws-input" id="login-password" type="password" autocomplete="current-password" required placeholder="password123">
+            </div>
+            <div>
+              <button class="btn btn--primary" type="submit">Sign in to workspace</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="pane-register" hidden>
+          <form class="ws-form" id="register-form">
+            <div class="ws-form-row-2">
+              <div class="ws-field">
+                <label for="reg-name">Full name</label>
+                <input class="ws-input" id="reg-name" type="text" autocomplete="name" required>
+              </div>
+              <div class="ws-field">
+                <label for="reg-role">Account role</label>
+                <select class="ws-select" id="reg-role">
+                  <option value="candidate">Candidate</option>
+                  <option value="employer">Employer</option>
+                </select>
+              </div>
+            </div>
+            <div class="ws-field" id="reg-company-wrap" hidden>
+              <label for="reg-company">Company name</label>
+              <input class="ws-input" id="reg-company" type="text" placeholder="TechCorp Inc.">
+            </div>
+            <div class="ws-form-row-2">
+              <div class="ws-field">
+                <label for="reg-email">Email</label>
+                <input class="ws-input" id="reg-email" type="email" autocomplete="email" required>
+              </div>
+              <div class="ws-field">
+                <label for="reg-password">Password</label>
+                <input class="ws-input" id="reg-password" type="password" autocomplete="new-password" minlength="6" required>
+              </div>
+            </div>
+            <div>
+              <button class="btn btn--primary" type="submit">Create account</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
