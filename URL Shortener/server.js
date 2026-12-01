@@ -12,6 +12,7 @@ const CODE_LENGTH = 7;
 const MAX_RETRIES = 5;
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -163,4 +164,8 @@ async function start() {
   app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
 }
 
-start();
+if (require.main === module) {
+  start();
+}
+
+module.exports = app;
